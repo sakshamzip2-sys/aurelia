@@ -944,7 +944,13 @@ class DynamicSegment<T> {
     return (
       b.kind === SegmentKind.dynamic &&
       b.optional === this.optional &&
-      b.name === this.name
+      b.name === this.name &&
+      (b.pattern === this.pattern || (
+        b.pattern !== null &&
+        this.pattern !== null &&
+        b.pattern.source === this.pattern.source &&
+        b.pattern.flags === this.pattern.flags
+      ))
     );
   }
 

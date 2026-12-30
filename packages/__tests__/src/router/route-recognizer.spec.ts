@@ -3224,6 +3224,16 @@ describe('router/route-recognizer.spec.ts', function () {
     });
   });
 
+  it('keeps constrained dynamic routes separate when parameter names match', function () {
+    const recognizer = new RouteRecognizer<string>();
+    recognizer.add({ path: 'items/:id{{^\\d+$}}', handler: 'numeric' });
+    recognizer.add({ path: 'items/:id{{^[a-z]+$}}/edit', handler: 'alpha-edit' });
+
+    assert.equal(recognizer.recognize('items/12')?.[0].endpoint.route.handler, 'numeric');
+    assert.equal(recognizer.recognize('items/abc/edit')?.[0].endpoint.route.handler, 'alpha-edit');
+    assert.strictEqual(recognizer.recognize('items/12/edit'), null);
+  });
+
   describe('recognizeUncached', function () {
     it('answers as recognize does for a path that was not asked for before', function () {
       const routes = ['', 'a', 'b/:1', 'b/:1/*2', 'c/:1?'];
